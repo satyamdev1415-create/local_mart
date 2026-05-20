@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Services</title>
+</head>
+<body>
+
+<h2>Available Services</h2>
+
+{% for service in services %}
+    <div>
+        <h3>{{ service.name }}</h3>
+        <p>Price: {{ service.price }}</p>
+
+        <form method="post" action="/book-service/{{ service.id }}/">
+            {% csrf_token %}
+            <button type="submit">Book Now</button>
+        </form>
+    </div>
+{% endfor %}
+
+</body>
+</html>

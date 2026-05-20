@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ service.name }} - LocalMart{% endblock %}
+
+{% block content %}
+<div style="max-width:500px; margin:2rem auto;">
+    <a href="/" class="text-muted" style="font-size:0.85rem; text-decoration:none;">← Back to Services</a>
+
+    <div class="card" style="margin-top:1rem;">
+        <!-- Service Info -->
+        <div style="background:var(--surface2); border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 style="font-weight:700;">{{ service.name }}</h3>
+                    <p class="text-muted" style="font-size:0.85rem;">by {{ service.provider.username }}</p>
+                </div>
+                <span style="font-size:1.3rem; font-weight:800; color:var(--accent);">₹{{ service.price }}</span>
+            </div>
+        </div>
+
+        <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:1.2rem;">Confirm Booking</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Preferred Date</label>
+                <input type="date" name="date" required min="{% now 'Y-m-d' %}">
+            </div>
+            <div class="form-group">
+                <label>Preferred Time</label>
+                <input type="time" name="time" required>
+            </div>
+            <div class="form-group">
+                <label>Note (optional)</label>
+                <textarea name="note" placeholder="Any special instructions or address..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings - LocalMart{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center" style="margin-bottom:1.5rem;">
+    <h1 class="page-title" style="margin-bottom:0;">
+        {% if user.is_provider %}Incoming Bookings{% else %}My Bookings{% endif %}
+    </h1>
+</div>
+
+{% if bookings %}
+    <div class="grid grid-2">
+        {% for booking in bookings %}
+        <div class="card">
+            <div class="flex justify-between items-center" style="margin-bottom:0.8rem;">
+                <h3 style="font-weight:700; font-size:1rem;">{{ booking.service.name }}</h3>
+                <span class="badge badge-{{ booking.status }}">{{ booking.status }}</span>
+            </div>
+
+            {% if user.is_provider %}
+                <p class="text-muted" style="font-size:0.85rem; margin-bottom:0.5rem;">
+                    👤 Customer: <strong style="color:var(--text);">{{ booking.user.username }}</strong>
+                </p>
+            {% else %}
+                <p class="text-muted" style="font-size:0.85rem; margin-bottom:0.5rem;">
+                    🛠 Provider: <strong style="color:var(--text);">{{ booking.service.provider.username }}</strong>
+                </p>
+            {% endif %}
+
+            <p class="text-muted" style="font-size:0.85rem;">📅 {{ booking.date }} at {{ booking.time }}</p>
+
+            {% if booking.note %}
+                <p class="text-muted" style="font-size:0.83rem; margin-top:0.5rem; background:var(--surface2); padding:0.6rem 0.8rem; border-radius:6px;">
+                    📝 {{ booking.note }}
+                </p>
+            {% endif %}
+
+            <!-- Provider can update status -->
+            {% if user.is_provider and booking.status == 'pending' %}
+                <div class="flex gap-2" style="margin-top:1rem;">
+                    <form method="post" action="{% url 'update_booking_status' booking.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="accepted">
+                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    </form>
+                    <form method="post" action="{% url 'update_booking_status' booking.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                    </form>
+                </div>
+            {% elif user.is_provider and booking.status == 'accepted' %}
+                <div style="margin-top:1rem;">
+                    <form method="post" action="{% url 'update_booking_status' booking.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn btn-primary btn-sm">Mark Complete</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">📋</div>
+        <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">No bookings yet</h3>
+        {% if user.is_provider %}
+            <p class="text-muted">When customers book your services, they'll appear here.</p>
+        {% else %}
+            <p class="text-muted">You haven't booked any service yet.</p>
+            <a href="/" class="btn btn-primary" style="margin-top:1rem;">Browse Services</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

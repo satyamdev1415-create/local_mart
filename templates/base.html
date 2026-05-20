@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LocalMart{% endblock %}</title>
+    <style>
+        /* ── Reset & Variables ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f0f13;
+            --surface: #1a1a24;
+            --surface2: #22222f;
+            --border: #2e2e40;
+            --accent: #6c63ff;
+            --accent2: #ff6b6b;
+            --text: #e8e8f0;
+            --muted: #8888a0;
+            --success: #4ecca3;
+            --warning: #f7c948;
+            --danger: #ff4757;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ── Navbar ── */
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        .nav-brand span { color: var(--accent2); }
+
+        .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+
+        .nav-links a, .nav-links form button {
+            color: var(--muted);
+            text-decoration: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .nav-links a:hover, .nav-links form button:hover {
+            color: var(--text);
+            background: var(--surface2);
+        }
+        .nav-links .btn-nav-accent {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        .nav-links .btn-nav-accent:hover { opacity: 0.85; background: var(--accent); color: white; }
+
+        /* ── Main ── */
+        main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* ── Messages ── */
+        .messages { list-style: none; margin-bottom: 1.5rem; }
+        .messages li {
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .messages .success { background: rgba(78,204,163,0.15); color: var(--success); border: 1px solid rgba(78,204,163,0.3); }
+        .messages .error   { background: rgba(255,71,87,0.15);  color: var(--danger);  border: 1px solid rgba(255,71,87,0.3); }
+        .messages .info    { background: rgba(108,99,255,0.15); color: var(--accent);  border: 1px solid rgba(108,99,255,0.3); }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-danger  { background: var(--danger);  color: white; }
+        .btn-danger:hover  { opacity: 0.85; }
+        .btn-success { background: var(--success); color: #111; }
+        .btn-success:hover { opacity: 0.85; }
+        .btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: white; }
+        .btn-sm { padding: 0.35rem 0.9rem; font-size: 0.8rem; }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+        /* ── Form ── */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+
+        /* ── Badge ── */
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-pending   { background: rgba(247,201,72,0.2);  color: var(--warning); }
+        .badge-accepted  { background: rgba(78,204,163,0.2);  color: var(--success); }
+        .badge-completed { background: rgba(108,99,255,0.2);  color: var(--accent);  }
+        .badge-cancelled { background: rgba(255,71,87,0.2);   color: var(--danger);  }
+
+        /* ── Grid ── */
+        .grid { display: grid; gap: 1.2rem; }
+        .grid-3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .grid-2 { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
+
+        /* ── Misc ── */
+        .page-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 1.5rem; }
+        .text-muted { color: var(--muted); }
+        .text-accent { color: var(--accent); }
+        .mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; } .mt-3 { margin-top: 1.5rem; }
+        .flex { display: flex; } .items-center { align-items: center; } .gap-2 { gap: 0.5rem; } .justify-between { justify-content: space-between; }
+        .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+    <a href="/" class="nav-brand">Local<span>Mart</span></a>
+    <div class="nav-links">
+        <a href="/">Services</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_bookings' %}">My Bookings</a>
+            {% if user.is_provider %}
+                <a href="{% url 'add_service' %}">+ Add Service</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button>Logout</button>
+            </form>
+            <span style="color:var(--muted); font-size:0.85rem; padding: 0 0.5rem;">{{ user.username }}</span>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn-nav-accent">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main>
+    {% if messages %}
+        <ul class="messages">
+            {% for msg in messages %}
+                <li class="{{ msg.tags }}">{{ msg }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>
